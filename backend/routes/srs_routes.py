@@ -91,11 +91,19 @@ def get_srs_stats():
         SpacedRepetitionCard.user_id == user_id,
         SpacedRepetitionCard.repetitions >= 4
     ).count()
-    
+    # Weak cards: ease factor below 2.0 — rated Again/Hard often
+    # enough that SM-2 has marked them hard. These are the ones
+    # the weakest-first queue puts at the front.
+    weak_cards = SpacedRepetitionCard.query.filter(
+        SpacedRepetitionCard.user_id == user_id,
+        SpacedRepetitionCard.ease_factor < 2.0
+    ).count()
+
     return jsonify({
         'total_cards': total_cards,
         'due_cards': due_cards,
-        'mastered_cards': mastered_cards
+        'mastered_cards': mastered_cards,
+        'weak_cards': weak_cards
     }), 200
 
 
