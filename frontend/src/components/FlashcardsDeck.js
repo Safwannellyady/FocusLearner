@@ -16,7 +16,7 @@ const FlashcardsDeck = ({ subject = "General Science", topic = "Core Principles"
   const [flipped, setFlipped] = useState(false);
   const [loading, setLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [stats, setStats] = useState({ total_cards: 0, due_cards: 0, mastered_cards: 0 });
+  const [stats, setStats] = useState({ total_cards: 0, due_cards: 0, mastered_cards: 0, weak_cards: 0 });
   const [reviewError, setReviewError] = useState(null);
   const [pendingReviews, setPendingReviews] = useState(0);
 
@@ -33,7 +33,7 @@ const FlashcardsDeck = ({ subject = "General Science", topic = "Core Principles"
         setCards(fetched);
       }
       if (statsRes.status === "fulfilled") {
-        setStats(statsRes.value?.data || { total_cards: 0, due_cards: 0, mastered_cards: 0 });
+        setStats(statsRes.value?.data || { total_cards: 0, due_cards: 0, mastered_cards: 0, weak_cards: 0 });
       }
     } catch (err) {
       console.error("Error loading flashcards:", err);
@@ -123,7 +123,7 @@ const FlashcardsDeck = ({ subject = "General Science", topic = "Core Principles"
               SM-2 Spaced Repetition Flashcards
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "var(--text-dim)" }}>
-              {stats.due_cards} Due Today · {stats.mastered_cards} Mastered Cards
+              Weakest first · {stats.due_cards} Due Today · {stats.mastered_cards} Mastered{stats.weak_cards > 0 ? ` · ${stats.weak_cards} Need Work` : ""}
             </Typography>
           </Box>
         </Box>

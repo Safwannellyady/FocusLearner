@@ -74,10 +74,22 @@ class SRSService:
 
     @classmethod
     def get_due_cards(cls, user_id: int, limit: int = 20):
-        """Retrieve cards due for review today or earlier"""
+        """Retrieve cards due for review today or earlier.
+
+        Adaptive order: weakest first. A card's SM-2 ease factor
+        falls every time it is rated Again/Hard, so ordering by
+        ease factor ascending puts the cards the user struggles
+        with most at the front of the queue; next_review_at breaks
+        ties so the longest-overdue card of equal difficulty wins.
+        New cards (ease factor 2.5, never reviewed) sit in the
+        middle — after failed cards, before mastered ones.
+        """
         now = datetime.utcnow()
         cards = SpacedRepetitionCard.query.filter(
             SpacedRepetitionCard.user_id == user_id,
             SpacedRepetitionCard.next_review_at <= now
-        ).order_by(SpacedRepetitionCard.next_review_at.asc()).limit(limit).all()
+        ).order_by(
+            SpacedRepetitionCard.ease_factor.asc(),
+            SpacedRepetitionCard.next_review_at.asc()
+        ).limit(limit).all()
         return cards
